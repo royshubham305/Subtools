@@ -15,7 +15,7 @@ export default function DownloadProgress({ progress, fileName, show }: DownloadP
         <div className="flex items-center justify-center">
           <div className="relative w-14 h-14">
             <div className="absolute inset-0 rounded-full bg-emerald-500/15 animate-ping" />
-            <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 flex items-center justify-center shadow-lg">
+            <div className="relative w-14 h-14 rounded-full bg-brand-600 flex items-center justify-center ">
               <Download className="w-7 h-7 text-white animate-bounce" />
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Upload, Download, Image as ImageIcon, Eraser, RefreshCw, Layers, Wand2, Undo2, Redo2, RotateCcw } from 'lucide-react';
 import UploadProgress from './UploadProgress';
 import DownloadProgress from './DownloadProgress';
@@ -23,11 +23,19 @@ const BackgroundRemover = () => {
   const [redoCount, setRedoCount] = useState(0);
   
   const [isIsolated, setIsIsolated] = useState(true);
-  React.useEffect(() => {
+  useEffect(() => {
     if (!window.crossOriginIsolated) {
         setIsIsolated(false);
     }
   }, []);
+
+  useEffect(() => () => {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+  }, [imageUrl]);
+
+  useEffect(() => () => {
+    if (processedImage) URL.revokeObjectURL(processedImage);
+  }, [processedImage]);
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const contextRef = useRef<CanvasRenderingContext2D | null>(null);
@@ -200,6 +208,12 @@ const BackgroundRemover = () => {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setDebugInfo('Choose a JPG, PNG, or WebP image. This file type is not supported.');
+        e.target.value = '';
+        return;
+      }
+      setDebugInfo('');
       setImage(file);
       const url = URL.createObjectURL(file);
       setImageUrl(url);
@@ -261,7 +275,7 @@ const BackgroundRemover = () => {
     if (!image || !imageUrl) return;
     
     setIsProcessing(true);
-    setProgressText('Initializing AI engine...');
+    setProgressText('Loading the local removal model...');
     setDebugInfo('');
     
     try {
@@ -290,7 +304,6 @@ const BackgroundRemover = () => {
       console.error('Background removal failed:', error);
       const message = error instanceof Error ? error.message : String(error);
       setDebugInfo(message);
-      alert(`Failed to remove background: ${message}`);
     } finally {
       setIsProcessing(false);
     }
@@ -391,14 +404,13 @@ const BackgroundRemover = () => {
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       setDebugInfo(message);
-      alert(`Failed to download: ${message}`);
     } finally {
       stopDownloading();
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="tool-page max-w-6xl mx-auto">
       <UploadProgress
         progress={uploadProgress}
         fileName={image?.name ?? 'Image'}
@@ -412,34 +424,35 @@ const BackgroundRemover = () => {
       <input
         id={fileInputId}
         type="file"
-        className="hidden"
-        accept="image/*"
+        aria-label="Upload image"
+        className="sr-only"
+        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
         onChange={handleImageUpload}
       />
-      <div className="text-center mb-10">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2 bg-clip-text text-transparent bg-gradient-to-r from-pink-600 to-rose-600">
+      <div className="tool-page-heading">
+        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">
           Background Remover
         </h1>
         <p className="text-gray-600 text-lg">
           Automatically remove backgrounds or edit manually with precision.
         </p>
         {!isIsolated && (
-            <div className="mt-4 p-3 bg-blue-50 text-blue-800 rounded-lg text-sm inline-block max-w-2xl">
+            <div className="mt-4 p-3 bg-brand-50 text-brand-800 rounded-lg text-sm inline-block max-w-2xl">
                 ℹ️ Info: Running in compatibility mode. Initial download might take a moment.
             </div>
         )}
         {debugInfo && (
-            <div className="mt-4 p-3 bg-red-50 text-red-800 rounded-lg text-sm inline-block max-w-2xl text-left font-mono whitespace-pre-wrap">
-                <p className="font-bold mb-2">Error: {debugInfo}</p>
+            <div role="alert" className="mt-4 p-3 bg-red-50 text-red-800 border border-red-200 rounded-lg text-sm inline-block max-w-2xl text-left whitespace-pre-wrap">
+                <p><strong>Couldn’t complete that action.</strong> {debugInfo}</p>
             </div>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 min-h-[600px] flex flex-col">
+      <div className="bg-white rounded-lg  overflow-hidden border border-gray-100 min-h-[600px] flex flex-col">
         {/* Toolbar */}
         <div className="bg-white border-b border-gray-200 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sticky top-0 z-10">
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            <label htmlFor={fileInputId} className="flex items-center px-4 py-2 bg-blue-50 text-blue-600 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors font-medium">
+            <label htmlFor={fileInputId} className="flex items-center px-4 py-2 bg-brand-50 text-brand-600 rounded-lg cursor-pointer hover:bg-brand-100 transition-colors font-medium">
               <Upload className="w-4 h-4 mr-2" />
               Upload Image
             </label>
@@ -449,7 +462,7 @@ const BackgroundRemover = () => {
                     <button 
                         onClick={runAutoRemoval} 
                         disabled={isProcessing}
-                        className="flex items-center px-4 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-lg hover:from-pink-600 hover:to-rose-600 transition-colors disabled:opacity-50 font-medium"
+                        className="flex items-center px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors disabled:opacity-50 font-medium"
                     >
                         {isProcessing ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Wand2 className="w-4 h-4 mr-2" />}
                         {isProcessing ? (progressText || 'Processing...') : 'Auto Remove'}
@@ -529,11 +542,12 @@ const BackgroundRemover = () => {
           {imageUrl && (
             <button 
                 onClick={downloadImage}
-                disabled={isDownloading}
-                className="flex items-center justify-center px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors shadow-lg shadow-green-600/20 font-medium w-full md:w-auto md:ml-auto disabled:opacity-50"
+                disabled={isDownloading || isProcessing || (mode === 'manual' && isPreviewLoading)}
+                aria-busy={isDownloading || (mode === 'manual' && isPreviewLoading)}
+                className="flex items-center justify-center px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors  shadow-green-600/20 font-medium w-full md:w-auto md:ml-auto disabled:opacity-50"
             >
                 <Download className="w-4 h-4 mr-2" />
-                Download
+                {mode === 'manual' && isPreviewLoading ? 'Preparing editor…' : 'Download'}
             </button>
           )}
         </div>
@@ -541,19 +555,19 @@ const BackgroundRemover = () => {
         {/* Workspace */}
         <div className="flex-1 bg-checkerboard relative overflow-hidden flex items-center justify-center p-8">
             {!imageUrl ? (
-                <label htmlFor={fileInputId} className="text-center p-12 border-2 border-dashed border-gray-300 rounded-xl bg-white/50 cursor-pointer hover:bg-white/60 transition-colors">
-                    <div className="bg-blue-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <ImageIcon className="w-10 h-10 text-blue-500" />
+                <label htmlFor={fileInputId} className="text-center p-12 border-2 border-dashed border-gray-300 rounded-xl bg-white cursor-pointer hover:bg-white/60 transition-colors">
+                    <div className="bg-brand-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <ImageIcon className="w-10 h-10 text-brand-500" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-800 mb-2">Upload an Image to Start</h3>
                     <p className="text-gray-500 mb-6">Support for JPG, PNG, and WebP formats</p>
-                    <div className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20 font-medium">
+                    <div className="inline-flex items-center px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors   font-medium">
                         <Upload className="w-5 h-5 mr-2" />
                         Select Image
                     </div>
                 </label>
             ) : (
-                <div className="relative max-w-full max-h-[600px] shadow-2xl rounded-lg overflow-hidden bg-white">
+                <div className="relative max-w-full max-h-[600px]  rounded-lg overflow-hidden bg-white">
                     {mode === 'manual' ? (
                         <canvas
                             ref={canvasRef}
@@ -580,15 +594,15 @@ const BackgroundRemover = () => {
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-4">
-                <Wand2 className="w-6 h-6 text-pink-600" />
+            <div className="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center mb-4">
+                <Wand2 className="w-6 h-6 text-brand-600" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">AI Auto Removal</h3>
-            <p className="text-gray-600">Instantly remove backgrounds from any image with our advanced AI technology.</p>
+            <h3 className="text-lg font-bold text-gray-900 mb-2">On-device removal</h3>
+            <p className="text-gray-600">The removal model runs in your browser, so your image is not sent to a cloud AI service.</p>
         </div>
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <Eraser className="w-6 h-6 text-blue-600" />
+            <div className="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center mb-4">
+                <Eraser className="w-6 h-6 text-brand-600" />
             </div>
             <h3 className="text-lg font-bold text-gray-900 mb-2">Manual Fine-tuning</h3>
             <p className="text-gray-600">Use the precision eraser tool to clean up tricky edges or remove unwanted objects.</p>

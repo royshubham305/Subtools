@@ -3,6 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      colors: { brand: { 50: "#eef4f0", 100: "#deebe2", 200: "#bbd2c3", 300: "#8eb59d", 400: "#659578", 500: "#47785c", 600: "#315f48", 700: "#264c39", 800: "#203e30", 900: "#1b3328" } },
       fontFamily: {
         sans: [
           'Inter var',

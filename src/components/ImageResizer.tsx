@@ -29,27 +29,26 @@ export default function ImageResizer() {
   const [isUploading, setIsUploading] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [currentFileName, setCurrentFileName] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setErrorMessage('Choose a JPG, PNG, or WebP image. Animated GIFs are not supported.');
+        e.target.value = '';
+        return;
+      }
+      setErrorMessage('');
       setIsUploading(true);
       setCurrentFileName(file.name);
-      
-      // Simulate upload progress
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 5;
-        setUploadProgress(progress);
-        if (progress >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              setImage(reader.result as string);
-              setTimeout(() => {
-                if (imageRef.current) {
-                  cropperRef.current = new Cropper(imageRef.current, {
+      setUploadProgress(100);
+      const reader = new FileReader();
+      reader.onload = () => {
+        setImage(reader.result as string);
+        window.setTimeout(() => {
+          if (imageRef.current) {
+            cropperRef.current = new Cropper(imageRef.current, {
                     aspectRatio: 1,
                     viewMode: 1,
                     dragMode: 'move',
@@ -61,16 +60,19 @@ export default function ImageResizer() {
                     highlight: false,
                     background: false, // We'll handle background in CSS
                     modal: true,
-                  });
-                }
-                setIsUploading(false);
-                setUploadProgress(0);
-              }, 500);
-            };
-            reader.readAsDataURL(file);
-          }, 500);
-        }
-      }, 50);
+            });
+          }
+          setIsUploading(false);
+          setUploadProgress(0);
+        }, 100);
+      };
+      reader.onerror = () => {
+        setErrorMessage('The image could not be read. Try a different file.');
+        setIsUploading(false);
+        setUploadProgress(0);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
     }
   };
 
@@ -149,33 +151,30 @@ export default function ImageResizer() {
   const handleDownload = () => {
     if (cropperRef.current) {
       setIsDownloading(true);
-      setDownloadProgress(0);
-      
-      // Simulate download progress
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 5;
-        setDownloadProgress(progress);
-        if (progress >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            const canvas = cropperRef.current!.getCroppedCanvas({
-              width: width,
-              height: height,
-              imageSmoothingEnabled: true,
-              imageSmoothingQuality: 'high',
-            });
-            
+      setDownloadProgress(100);
+      setErrorMessage('');
+      const canvas = cropperRef.current.getCroppedCanvas({
+        width,
+        height,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+      });
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          setErrorMessage('The resized image could not be exported. Try smaller dimensions.');
+        } else {
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.download = 'resized-image.png';
-            link.href = canvas.toDataURL('image/png', 1.0);
+            link.href = url;
             link.click();
-            
-            setIsDownloading(false);
-            setDownloadProgress(0);
-          }, 500);
+            window.setTimeout(() => URL.revokeObjectURL(url), 2500);
         }
-      }, 50);
+        window.setTimeout(() => {
+          setIsDownloading(false);
+          setDownloadProgress(0);
+        }, 350);
+      }, 'image/png', 1);
     }
   };
 
@@ -189,9 +188,9 @@ export default function ImageResizer() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+    <div className="tool-page max-w-6xl mx-auto">
+      <div className="tool-page-heading">
+        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">
           Free Online Image Resizer & Cropper
         </h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
@@ -210,27 +209,32 @@ export default function ImageResizer() {
         fileName="resized-image.png"
         show={isDownloading}
       />
+      {errorMessage && (
+        <div role="alert" className="mx-auto mb-6 max-w-3xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <strong className="font-semibold">Couldn’t process that image.</strong> {errorMessage}
+        </div>
+      )}
 
       {!image ? (
          <div className="max-w-3xl mx-auto">
-           <div className="border-3 border-dashed border-indigo-200 rounded-2xl p-16 text-center bg-white/50 hover:bg-white hover:border-indigo-400 transition-all duration-300 shadow-sm hover:shadow-md group">
+           <div className="border-2 border-dashed border-brand-200 rounded-lg p-8 sm:p-16 text-center bg-white hover:bg-white hover:border-brand-400 transition-all duration-300 shadow-sm hover:shadow-md group">
              <input
                type="file"
-               accept="image/*"
+               accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                onChange={handleImageUpload}
-               className="hidden"
+               className="sr-only upload-input"
                id="image-upload"
              />
              <label
                htmlFor="image-upload"
                className="cursor-pointer inline-flex flex-col items-center w-full h-full"
              >
-               <div className="w-20 h-20 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+               <div className="w-20 h-20 bg-brand-50 text-brand-500 rounded-full flex items-center justify-center mb-6  transition-transform duration-300">
                  <Upload className="w-10 h-10" />
                </div>
                <h3 className="text-2xl font-bold text-gray-800 mb-2">Upload your image</h3>
-               <p className="text-gray-500 mb-6">JPG, PNG, GIF supported</p>
-               <span className="btn bg-indigo-600 text-white hover:bg-indigo-700 px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition-all">
+               <p className="text-gray-500 mb-6">JPG, PNG, WebP supported</p>
+               <span className="btn bg-brand-600 text-white hover:bg-brand-700 px-8 py-3 rounded-full   transition-all">
                  Select Image
                </span>
              </label>
@@ -238,7 +242,7 @@ export default function ImageResizer() {
            
            <div className="grid md:grid-cols-3 gap-6 mt-12">
              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center">
-               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mx-auto mb-4">
+               <div className="w-12 h-12 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center mx-auto mb-4">
                  <Crop className="w-6 h-6" />
                </div>
                <h3 className="font-semibold text-gray-900 mb-2">Smart Crop</h3>
@@ -252,7 +256,7 @@ export default function ImageResizer() {
                <p className="text-sm text-gray-500">Resize without losing clarity with high-quality algorithms</p>
              </div>
              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center">
-               <div className="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mx-auto mb-4">
+               <div className="w-12 h-12 bg-brand-100 text-brand-600 rounded-lg flex items-center justify-center mx-auto mb-4">
                  <RotateCw className="w-6 h-6" />
                </div>
                <h3 className="font-semibold text-gray-900 mb-2">Transform</h3>
@@ -264,10 +268,10 @@ export default function ImageResizer() {
         <div className="flex flex-col lg:flex-row gap-8 animate-fadeInUp">
           {/* Controls Panel */}
           <div className="w-full lg:w-80 space-y-6 flex-shrink-0">
-             <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sticky top-6">
+             <div className="bg-white rounded-lg  border border-gray-100 p-6 sticky top-6">
                 <div className="flex justify-between items-center mb-6">
                   <h2 className="text-lg font-bold text-gray-800 flex items-center">
-                    <Sliders className="w-5 h-5 mr-2 text-indigo-500" />
+                    <Sliders className="w-5 h-5 mr-2 text-brand-500" />
                     Editor
                   </h2>
                   <button 
@@ -284,7 +288,7 @@ export default function ImageResizer() {
                     <label className="text-sm font-semibold text-gray-700">Dimensions</label>
                     <button
                       onClick={toggleAspectRatio}
-                      className="text-gray-400 hover:text-indigo-600 transition-colors"
+                      className="text-gray-400 hover:text-brand-600 transition-colors"
                       title={maintainAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
                     >
                       {maintainAspectRatio ? (
@@ -302,7 +306,7 @@ export default function ImageResizer() {
                         value={width}
                         onChange={handleWidthChange}
                         min="1"
-                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none"
                       />
                     </div>
                     <div>
@@ -312,7 +316,7 @@ export default function ImageResizer() {
                         value={height}
                         onChange={handleHeightChange}
                         min="1"
-                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none"
                       />
                     </div>
                   </div>
@@ -328,7 +332,7 @@ export default function ImageResizer() {
                         onClick={() => handleAspectRatioChange(ratio.value)}
                         className={`px-2 py-2 rounded-lg text-xs font-medium transition-all duration-200 border ${
                           selectedRatio === ratio.value
-                            ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                            ? 'bg-brand-50 border-brand-200 text-brand-700'
                             : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                       >
@@ -340,7 +344,7 @@ export default function ImageResizer() {
                         onClick={() => handleAspectRatioChange('custom')}
                         className={`px-2 py-2 rounded-lg text-xs font-medium transition-all duration-200 border ${
                           selectedRatio === 'custom'
-                            ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                            ? 'bg-brand-50 border-brand-200 text-brand-700'
                             : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                         }`}
                       >
@@ -379,7 +383,7 @@ export default function ImageResizer() {
                 {/* Action */}
                 <button
                   onClick={handleDownload}
-                  className="w-full btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg hover:shadow-indigo-200 transition-all py-3 rounded-xl font-semibold flex items-center justify-center mb-3"
+                  className="w-full btn bg-brand-600 hover:bg-brand-700 text-white   transition-all py-3 rounded-xl font-semibold flex items-center justify-center mb-3"
                 >
                   <Download className="w-5 h-5 mr-2" />
                   Download Image
@@ -396,7 +400,7 @@ export default function ImageResizer() {
           </div>
 
           {/* Preview Area */}
-          <div className="flex-1 bg-white rounded-2xl shadow-lg border border-gray-100 p-4 min-h-[500px] flex flex-col">
+          <div className="flex-1 bg-white rounded-lg  border border-gray-100 p-4 min-h-[500px] flex flex-col">
             <div className="flex-1 bg-checkerboard rounded-xl overflow-hidden border border-gray-200 relative flex items-center justify-center">
               <img
                 ref={imageRef}

@@ -1,135 +1,109 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import { ImageIcon, FileText, FileEdit, ScrollText, Menu, Linkedin, Instagram, ArrowRight, Zap, Shield, Globe, Wand2, ChevronDown } from 'lucide-react';
+import { BrowserRouter, Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
+import { ImageIcon, FileText, FileEdit, ScrollText, Menu, X, Linkedin, Instagram, ArrowRight, ArrowUpRight, Shield, Globe, Wand2, ChevronDown, Moon, Sun } from 'lucide-react';
 import ImageResizer from './components/ImageResizer';
 import ImageCompressor from './components/ImageCompressor';
 import PdfEditor from './components/PdfEditor';
 import BackgroundRemover from './components/BackgroundRemover';
 import ResumeMaker from './components/ResumeMaker';
-import SkeletonLoader from './components/SkeletonLoader';
+
+const tools = [
+  { path: '/resize', icon: ImageIcon, label: 'Resize', title: 'Image Resizer', category: 'IMAGE', description: 'The right size, every time. Crop, rotate, and resize to your exact dimensions.', detail: 'Custom dimensions · Aspect ratios' },
+  { path: '/compress', icon: FileText, label: 'Compress', title: 'Image Compressor', category: 'IMAGE', description: 'Smaller files, ready to share. Set the quality or choose a target file size.', detail: 'Quality control · Target file size' },
+  { path: '/resume', icon: ScrollText, label: 'Resume', title: 'Resume Builder', category: 'DOCUMENT', description: 'Put your experience on paper. Build your resume one section at a time.', detail: '4 templates · PDF export' },
+  { path: '/pdf', icon: FileEdit, label: 'PDF Editor', title: 'PDF Editor', category: 'DOCUMENT', description: 'Get your documents in order. Merge, split, compress, and organize PDFs.', detail: '8 tools · One workspace' },
+  { path: '/remove-background', icon: Wand2, label: 'Background', title: 'Background Remover', category: 'IMAGE', description: 'Keep the subject. Remove the background automatically or refine it by hand.', detail: 'Auto removal · Manual cleanup' },
+];
+
+const pageMeta: Record<string, { title: string; description: string; name: string }> = {
+  '/': { title: 'SubTools — Private Image, PDF & Resume Tools', description: 'Free browser-based tools to resize and compress images, edit PDFs, remove backgrounds, and create a resume. No account, no file uploads, no application backend.', name: 'SubTools' },
+  '/resize': { title: 'Free Image Resizer & Cropper — SubTools', description: 'Resize, crop, rotate, and flip JPG, PNG, and WebP images in your browser. Choose exact dimensions or common aspect ratios without uploading your file.', name: 'Image Resizer and Cropper' },
+  '/compress': { title: 'Free Image Compressor to Target KB — SubTools', description: 'Compress JPG, PNG, and WebP images to a target file size, adjust quality, resize dimensions, and download the result privately in your browser.', name: 'Image Compressor' },
+  '/resume': { title: 'Free Resume Maker with PDF Download — SubTools', description: 'Create a professional resume with four templates, live A4 preview, optional local draft saving, and selectable-text PDF export. No account or server upload.', name: 'Resume Maker' },
+  '/pdf': { title: 'Free PDF Editor: Merge, Split & Compress — SubTools', description: 'Merge, split, organize, compress, lock, unlock, and extract images from PDFs directly in your browser without uploading documents to an application server.', name: 'PDF Editor' },
+  '/remove-background': { title: 'Private Background Remover — SubTools', description: 'Remove an image background with a model that runs locally in your browser, refine edges manually, and download a transparent PNG without sending the image to a cloud AI service.', name: 'Background Remover' },
+  '/privacy': { title: 'Privacy Policy — SubTools', description: 'Learn how SubTools keeps file processing in your browser and what limited information may be handled by local storage and the hosting provider.', name: 'Privacy Policy' },
+  '/terms': { title: 'Terms of Use — SubTools', description: 'Read the terms that apply when using the free browser-based image, PDF, and resume tools provided by SubTools.', name: 'Terms of Use' },
+  '/disclaimer': { title: 'Disclaimer — SubTools', description: 'Review important limitations for document conversion, image processing, resume creation, and password-protected PDF tools.', name: 'Disclaimer' },
+};
+
+function PageMetadata() {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    const meta = pageMeta[pathname] ?? { title: 'Page Not Found — SubTools', description: 'The requested SubTools page could not be found.', name: 'SubTools' };
+    const canonical = `${window.location.origin}${pathname === '/' ? '/' : pathname}`;
+    document.title = meta.title;
+    const setMeta = (key: string, value: string, property = false) => {
+      const attribute = property ? 'property' : 'name';
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!element) { element = document.createElement('meta'); element.setAttribute(attribute, key); document.head.appendChild(element); }
+      element.content = value;
+    };
+    setMeta('description', meta.description);
+    setMeta('og:title', meta.title, true);
+    setMeta('og:description', meta.description, true);
+    setMeta('og:type', 'website', true);
+    setMeta('og:url', canonical, true);
+    setMeta('twitter:card', 'summary');
+    setMeta('twitter:title', meta.title);
+    setMeta('twitter:description', meta.description);
+    let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) { canonicalLink = document.createElement('link'); canonicalLink.rel = 'canonical'; document.head.appendChild(canonicalLink); }
+    canonicalLink.href = canonical;
+    let structuredData = document.head.querySelector<HTMLScriptElement>('#subtools-structured-data');
+    if (!structuredData) { structuredData = document.createElement('script'); structuredData.id = 'subtools-structured-data'; structuredData.type = 'application/ld+json'; document.head.appendChild(structuredData); }
+    structuredData.text = JSON.stringify({ '@context': 'https://schema.org', '@type': pathname === '/' ? 'WebSite' : 'WebApplication', name: meta.name, url: canonical, description: meta.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } });
+  }, [pathname]);
+  return null;
+}
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [isDark, setIsDark] = React.useState(() => {
+    const saved = localStorage.getItem('subtools-theme');
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   React.useEffect(() => {
-    // Simulate a sleek loading sequence
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, []);
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    localStorage.setItem('subtools-theme', isDark ? 'dark' : 'light');
+  }, [isDark]);
 
-  if (isLoading) {
-    return <SkeletonLoader />;
-  }
-
+  const themeToggle = (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={() => setIsDark((current) => !current)}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={isDark}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+    >
+      {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+      <span className="theme-toggle-label">{isDark ? 'Light' : 'Night'}</span>
+    </button>
+  );
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-slate-50 selection:bg-blue-100 selection:text-blue-900 font-sans">
-        {/* Decorative Background Elements */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-200/20 blur-3xl animate-blob" />
-          <div className="absolute top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-purple-200/20 blur-3xl animate-blob animation-delay-2000" />
-          <div className="absolute -bottom-[20%] left-[20%] w-[50%] h-[50%] rounded-full bg-indigo-200/20 blur-3xl animate-blob animation-delay-4000" />
-        </div>
-
-        <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200/50 shadow-sm transition-all duration-300">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16">
-              <div className="flex">
-                <Link to="/" className="flex items-center space-x-3 group">
-                  <div className="bg-gradient-to-br from-blue-600 to-indigo-600 text-white p-2 rounded-xl shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/40 transition-all duration-300 group-hover:scale-105">
-                    <FileEdit className="w-6 h-6" />
-                  </div>
-                  <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-700">
-                    SubTools
-                  </span>
-                </Link>
-              </div>
-
-              {/* Desktop Navigation */}
-              <div className="hidden md:flex items-center space-x-2">
-                {[
-                  { path: '/resize', icon: ImageIcon, label: 'Resize' },
-                  { path: '/compress', icon: FileText, label: 'Compress' },
-                  { path: '/resume', icon: ScrollText, label: 'Resume' },
-                  { path: '/pdf', icon: FileEdit, label: 'PDF Editor' },
-                  { path: '/remove-background', icon: Wand2, label: 'Bg Remover' },
-                ].map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className="flex items-center px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-blue-600 transition-all duration-200"
-                  >
-                    <item.icon className="w-4 h-4 mr-2" />
-                    <span>{item.label}</span>
-                  </Link>
-                ))}
-              </div>
-
-              {/* Mobile menu button */}
-              <div className="md:hidden flex items-center">
-                <button
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 focus:outline-none"
-                >
-                  <Menu className="w-6 h-6" />
-                </button>
-              </div>
+      <PageMetadata />
+      <div className="app-shell">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <header className="site-header">
+          <div className="header-inner">
+            <Link to="/" className="brand" onClick={() => setIsMenuOpen(false)} aria-label="SubTools home">
+              <span className="brand-mark"><FileEdit size={21} aria-hidden="true" /></span>SubTools<span className="brand-dot">.</span>
+            </Link>
+            <nav className="desktop-nav" aria-label="Main navigation">
+              {tools.map(item => <NavLink key={item.path} to={item.path} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><item.icon size={16} aria-hidden="true" />{item.label}</NavLink>)}
+            </nav>
+            <div className="header-actions">
+              {themeToggle}
+              <button className="menu-toggle" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={isMenuOpen} aria-controls="mobile-navigation">{isMenuOpen ? <X /> : <Menu />}</button>
             </div>
           </div>
-
-          {/* Mobile Navigation */}
-          {isMenuOpen && (
-            <div className="md:hidden">
-              <div className="px-2 pt-2 pb-3 space-y-1">
-                <Link
-                  to="/resize"
-                  className="flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <ImageIcon className="w-5 h-5 mr-2" />
-                  <span>Image Resizer</span>
-                </Link>
-                <Link
-                  to="/compress"
-                  className="flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <FileText className="w-5 h-5 mr-2" />
-                  <span>Image Compressor</span>
-                </Link>
-                <Link
-                  to="/resume"
-                  className="flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <ScrollText className="w-5 h-5 mr-2" />
-                  <span>Resume(Beta)</span>
-                </Link>
-                <Link
-                  to="/pdf"
-                  className="flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <FileEdit className="w-5 h-5 mr-2" />
-                  <span>PDF Editor</span>
-                </Link>
-                <Link
-                  to="/remove-background"
-                  className="flex items-center px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <Wand2 className="w-5 h-5 mr-2" />
-                  <span>Background Remover</span>
-                </Link>
-              </div>
-            </div>
-          )}
-        </nav>
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {isMenuOpen && <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">{tools.map(item => <NavLink key={item.path} to={item.path} onClick={() => setIsMenuOpen(false)} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}><item.icon size={18} aria-hidden="true" />{item.title}</NavLink>)}</nav>}
+        </header>
+        <main id="main-content" className="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/resize" element={<ImageResizer />} />
@@ -137,38 +111,16 @@ function App() {
             <Route path="/resume" element={<ResumeMaker />} />
             <Route path="/pdf" element={<PdfEditor />} />
             <Route path="/remove-background" element={<BackgroundRemover />} />
+            <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+            <Route path="/terms" element={<LegalPage kind="terms" />} />
+            <Route path="/disclaimer" element={<LegalPage kind="disclaimer" />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
-
-        <footer className="bg-white border-t border-gray-100 py-8 mt-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center text-gray-500">
-              <p className="text-sm">
-                SubTools Suite - Web-based Document Tools
-              </p>
-              <div className="flex justify-center items-center space-x-4 mt-2">
-                <a
-                  href="https://www.linkedin.com/in/royshubham305"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-blue-600 transition-colors"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://www.instagram.com/royshubham305"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-pink-600 transition-colors"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a>
-              </div>
-              <p className="text-xs mt-2">
-                © {new Date().getFullYear()} SubTools. All rights reserved.
-              </p>
-            </div>
-          </div>
+        <footer className="site-footer">
+          <div><Link to="/" className="footer-brand">SubTools.</Link><p>Everyday tools for images & documents.</p></div>
+          <nav className="footer-links" aria-label="Legal"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/disclaimer">Disclaimer</Link></nav>
+          <div className="footer-meta"><span>© {new Date().getFullYear()} SubTools</span><a href="https://www.linkedin.com/in/royshubham305" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a><a href="https://www.instagram.com/royshubham305" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={18} /></a></div>
         </footer>
       </div>
     </BrowserRouter>
@@ -177,141 +129,23 @@ function App() {
 
 function Home() {
   const [openDetail, setOpenDetail] = React.useState<string | null>(null);
-
-  const tools = [
-    {
-      title: 'Image Resizer',
-      description: 'Crop and resize images with pixel-perfect precision. Support for multiple aspect ratios and custom dimensions.',
-      icon: ImageIcon,
-      path: '/resize',
-      color: 'from-blue-500 to-cyan-500',
-      shadow: 'shadow-blue-500/20'
-    },
-    {
-      title: 'Image Compressor',
-      description: 'Smart compression algorithms to reduce file size by up to 80% while maintaining visual quality.',
-      icon: FileText,
-      path: '/compress',
-      color: 'from-violet-500 to-purple-500',
-      shadow: 'shadow-purple-500/20'
-    },
-    {
-      title: 'Resume Builder',
-      description: 'Create professional, ATS-friendly resumes in minutes with our beta builder tool.',
-      icon: ScrollText,
-      path: '/resume',
-      color: 'from-amber-400 to-orange-500',
-      shadow: 'shadow-orange-500/20'
-    },
-    {
-      title: 'PDF Editor',
-      description: 'Comprehensive PDF tools to edit, annotate, and organize your documents directly in the browser.',
-      icon: FileEdit,
-      path: '/pdf',
-      color: 'from-rose-500 to-red-500',
-      shadow: 'shadow-red-500/20'
-    },
-    {
-      title: 'Background Remover',
-      description: 'Automatically remove image backgrounds with AI or use manual tools for precision editing.',
-      icon: Wand2,
-      path: '/remove-background',
-      color: 'from-pink-500 to-rose-500',
-      shadow: 'shadow-pink-500/20'
-    }
-  ];
-
-  const features = [
-    {
-      icon: Zap,
-      title: "Lightning Fast",
-      desc: "All processing happens locally in your browser for instant results."
-    },
-    {
-      icon: Shield,
-      title: "100% Secure",
-      desc: "Your files never leave your device. Privacy by design."
-    },
-    {
-      icon: Globe,
-      title: "No Installation",
-      desc: "Access powerful tools anywhere, anytime, without downloads."
-    }
-  ];
-
-  return (
-    <div className="space-y-24 pb-20">
-      {/* Hero Section */}
-      <div className="relative pt-10 pb-16 text-center lg:pt-24 lg:pb-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-8 border border-blue-100 animate-fade-in-up">
-            <span className="flex h-2 w-2 rounded-full bg-blue-600 mr-2"></span>
-            New: Resume Builder Beta is now live
-          </div>
-          <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-8 leading-tight">
-            Every Tool You Need, <br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 animate-gradient">
-              One Powerful Suite
-            </span>
-          </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-slate-600 mb-10 leading-relaxed">
-            Transform, edit, and optimize your documents and images with our collection of professional-grade web tools. Free, fast, and secure.
-          </p>
-          <div className="flex justify-center gap-4">
-            <a href="#tools" className="px-8 py-4 rounded-full bg-blue-600 text-white font-bold text-lg shadow-lg shadow-blue-500/30 hover:bg-blue-700 hover:shadow-blue-600/40 hover:-translate-y-1 transition-all duration-300">
-              Explore Tools
-            </a>
-            <a href="https://github.com/royshubham305" target="_blank" rel="noreferrer" className="px-8 py-4 rounded-full bg-white text-slate-700 font-bold text-lg shadow-lg hover:shadow-xl border border-slate-200 hover:border-slate-300 hover:-translate-y-1 transition-all duration-300">
-              View on GitHub
-            </a>
-          </div>
-        </div>
+  return <div className="home">
+    <section className="hero" aria-labelledby="home-title">
+      <div className="hero-copy"><p className="eyebrow"><span />THE EVERYDAY TOOLKIT</p><h1 id="home-title">Small tasks.<br />Well handled.</h1><p className="hero-description">A little less friction for your files. Resize images, tidy up PDFs, and build your next resume—all in your browser.</p><div className="hero-actions"><a href="#tools" className="primary-link">Find your tool <ArrowRight size={18} /></a><a href="https://github.com/royshubham305" target="_blank" rel="noreferrer" className="text-link">View on GitHub <ArrowUpRight size={16} /></a></div></div>
+      <aside className="hero-note"><span className="note-number">05 /</span><p>Useful tools. <br />One place.</p><div className="note-rule" /><span>No account required.<br />Just open a tool and get to work.</span><Link to="/resume">Try the resume builder <span className="beta-label">BETA</span><ArrowUpRight size={16} /></Link></aside>
+    </section>
+    <section id="tools" className="tool-section" aria-labelledby="tools-title"><div className="section-heading"><div><p className="eyebrow">MADE FOR THE TASK AT HAND</p><h2 id="tools-title">What are you working on?</h2></div><span className="section-count">5 tools, ready when you are</span></div>
+      <div className="tool-grid">{tools.map((tool, index) => <Link key={tool.path} to={tool.path} className="tool-card"><div className="tool-card-top"><span className="tool-icon"><tool.icon size={24} strokeWidth={1.6} aria-hidden="true" /></span><span className="tool-category">{tool.category} / 0{index + 1}</span></div><h3>{tool.title}{tool.path === '/resume' && <span className="beta-label">BETA</span>}</h3><p>{tool.description}</p><div className="tool-card-bottom"><span>{tool.detail}</span></div></Link>)}<div className="tool-note"><Shield size={25} strokeWidth={1.5} aria-hidden="true" /><h3>Your files. Your workspace.</h3><p>Work with your images and documents right here in your browser.</p><span><Globe size={16} aria-hidden="true" />No installation needed</span></div></div>
+    </section>
+    <section className="privacy-promise" aria-labelledby="privacy-promise-title">
+      <div className="privacy-promise-heading"><p className="eyebrow">WHY SUBTOOLS</p><h2 id="privacy-promise-title">Your file should stay your file.</h2><p>These tools do their work in your browser. There is no SubTools account, no application database, and no reason to hand your documents to us.</p></div>
+      <div className="privacy-points">
+        <article><span>01</span><h3>No file uploads</h3><p>Your images, PDFs, and resume details are processed on your device.</p></article>
+        <article><span>02</span><h3>No account or backend</h3><p>Open a tool and use it. There is no sign-up flow and no application server storing your work.</p></article>
+        <article><span>03</span><h3>No cloud AI</h3><p>The background-removal model runs locally in your browser. Your image is not sent to an external AI service.</p></article>
       </div>
-
-      {/* Tools Grid */}
-      <div id="tools" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-slate-900 mb-4">Powerful Tools for Everyone</h2>
-          <p className="text-slate-600 max-w-2xl mx-auto">Select a tool to get started. No account required.</p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {tools.map((tool) => (
-            <Link
-              key={tool.path}
-              to={tool.path}
-              className="group relative overflow-hidden bg-white rounded-3xl p-8 border border-slate-100 hover:border-blue-100 shadow-lg shadow-slate-200/50 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2"
-            >
-              <div className={`absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-gradient-to-br ${tool.color} opacity-10 group-hover:scale-150 transition-transform duration-700`} />
-              
-              <div className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${tool.color} ${tool.shadow} text-white mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                <tool.icon className="w-8 h-8" />
-              </div>
-              
-              <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">
-                {tool.title}
-              </h3>
-              
-              <p className="text-slate-600 mb-8 leading-relaxed">
-                {tool.description}
-              </p>
-              
-              <div className="flex items-center text-blue-600 font-semibold group-hover:translate-x-2 transition-transform duration-300">
-                Launch Tool <ArrowRight className="w-5 h-5 ml-2" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold text-slate-900 mb-3">What Each Tool Does</h2>
-          <p className="text-slate-600 max-w-3xl mx-auto">
-            Quick descriptions of every tool inside SubTools so users know exactly what to use.
-          </p>
-        </div>
-
+    </section>
+    <section className="tool-guide" aria-labelledby="guide-title"><div className="guide-heading"><p className="eyebrow">A CLOSER LOOK</p><h2 id="guide-title">A tool for <br />each little job.</h2><p>See what’s included before you start.</p></div><div className="guide-items">
         {(
           [
             {
@@ -336,9 +170,9 @@ function Home() {
               icon: ScrollText,
               description: 'Step-by-step resume maker with multiple preview templates and PDF export.',
               bullets: [
-                'Fill sections: Personal Info → Education → Experience → Projects → Skills → Certifications → Achievements.',
+                'Five steps: Your details → Education → Skills & projects → Experience & extras → Review & download.',
                 'Preview templates: Classic, Modern, Minimal, Bold.',
-                'Download your resume as a PDF from the Preview step.',
+                'Live A4 preview and selectable-text PDF download, with optional device saving.',
               ],
             },
             {
@@ -397,26 +231,66 @@ function Home() {
             )}
           </div>
         ))}
-      </div>
 
-      {/* Features Section */}
-      <div className="bg-white/50 backdrop-blur-sm border-y border-slate-200 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-12">
-            {features.map((feature, idx) => (
-              <div key={idx} className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-slate-900 mb-6">
-                  <feature.icon className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+    </div></section>
+  </div>;
 }
 
+const legalContent = {
+  privacy: {
+    eyebrow: 'YOUR PRIVACY',
+    title: 'Privacy Policy',
+    intro: 'SubTools is designed to process your files in your browser. We do not operate an account system or intentionally collect the files you edit.',
+    sections: [
+      ['Files you use', 'Image, PDF, and resume operations run locally in your browser. Your selected files are not intentionally uploaded to a SubTools server.'],
+      ['Saved preferences', 'Your theme choice and any resume draft you explicitly choose to save may be stored in your browser’s local storage. You can clear this data through your browser settings or the relevant in-app controls.'],
+      ['Third-party links', 'Links to GitHub and social profiles take you to third-party websites. Their own privacy policies apply once you leave SubTools.'],
+      ['Hosting and technical logs', 'The hosting provider may process standard technical information such as IP address, browser type, timestamps, and security logs. Review your chosen host’s policy before publishing.'],
+      ['Contact and changes', 'Questions can be sent through the linked GitHub or social profile. This policy may be updated as the service changes. The effective date appears below.'],
+    ],
+  },
+  terms: {
+    eyebrow: 'SITE RULES',
+    title: 'Terms of Use',
+    intro: 'By using SubTools, you agree to use the service lawfully and accept that browser-based file processing can have technical limitations.',
+    sections: [
+      ['Permitted use', 'You may use the tools for files you own or have permission to process. Do not use the service to violate copyright, privacy, security, or other applicable laws.'],
+      ['Your responsibility', 'You are responsible for checking generated files, keeping backups, and confirming that outputs meet the requirements of any employer, institution, portal, or other recipient.'],
+      ['Availability', 'The service is provided as available and may change, experience interruptions, or stop supporting a browser or file format without notice.'],
+      ['No warranties', 'To the fullest extent permitted by law, SubTools makes no guarantee that outputs will be error-free, lossless, secure, or suitable for a particular purpose.'],
+      ['Limitation of liability', 'To the fullest extent permitted by law, SubTools is not liable for lost files, rejected documents, lost profits, or indirect damages arising from use of the service.'],
+    ],
+  },
+  disclaimer: {
+    eyebrow: 'PLEASE REVIEW',
+    title: 'Disclaimer',
+    intro: 'SubTools provides general-purpose file utilities. Results should always be reviewed before professional, legal, academic, employment, or official use.',
+    sections: [
+      ['Resume content', 'Resume templates and formatting tools do not provide career, recruitment, or legal advice and do not guarantee interviews or employment.'],
+      ['PDF and image results', 'Compression, conversion, background removal, and PDF editing may change quality, metadata, layout, transparency, or compatibility. Keep the original file and inspect every output.'],
+      ['Password tools', 'Only lock or unlock documents you are authorized to modify. Password protection strength and compatibility can vary between PDF readers.'],
+      ['No professional advice', 'Nothing on this site is legal, financial, employment, or other professional advice. Consult a qualified professional when a decision has material consequences.'],
+    ],
+  },
+} as const;
+
+function LegalPage({ kind }: { kind: keyof typeof legalContent }) {
+  const page = legalContent[kind];
+  return <article className="legal-page">
+    <p className="eyebrow">{page.eyebrow}</p>
+    <h1>{page.title}</h1>
+    <p className="legal-intro">{page.intro}</p>
+    <p className="legal-date">Effective October 26, 2026</p>
+    <div className="legal-sections">{page.sections.map(([title, text]) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}</div>
+  </article>;
+}
+
+function NotFound() {
+  return <section className="legal-page" aria-labelledby="not-found-title">
+    <p className="eyebrow">404 / NOT FOUND</p>
+    <h1 id="not-found-title">That page isn’t here.</h1>
+    <p className="legal-intro">The address may have changed, or the page may no longer exist.</p>
+    <Link to="/" className="primary-link not-found-link">Back to all tools <ArrowRight size={18} aria-hidden="true" /></Link>
+  </section>;
+}
 export default App;

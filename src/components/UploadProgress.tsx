@@ -15,8 +15,8 @@ export default function UploadProgress({ progress, fileName, show, label }: Uplo
       <div className="upload-progress-card">
         <div className="flex items-center justify-center">
           <div className="relative w-14 h-14">
-            <div className="absolute inset-0 rounded-full bg-blue-500/20 animate-ping" />
-            <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-fuchsia-600 flex items-center justify-center shadow-lg">
+            <div className="absolute inset-0 rounded-full bg-brand-500/20 animate-ping" />
+            <div className="relative w-14 h-14 rounded-full bg-brand-600 flex items-center justify-center ">
               <Loader2 className="w-7 h-7 text-white animate-spin" />
             </div>
           </div>

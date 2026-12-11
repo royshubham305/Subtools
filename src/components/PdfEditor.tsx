@@ -1352,7 +1352,7 @@ export default function PdfEditor() {
   const toolIsVisible = (tool: ToolKey) => openTool === null || openTool === tool;
   const toolCardClass = (tool: ToolKey) => {
     const base =
-      'relative bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300';
+      'relative bg-white rounded-lg  border border-slate-100 overflow-hidden  transition-all duration-300';
     if (openTool === tool) {
       return `${base} fixed inset-0 z-50 rounded-none shadow-none border-0 hover:shadow-none overflow-auto bg-white`;
     }
@@ -1380,8 +1380,8 @@ export default function PdfEditor() {
   const organizeKeptCount = organizePages.reduce((acc, p) => acc + (p.removed ? 0 : 1), 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="mb-8 text-center">
+    <div className="tool-page max-w-7xl mx-auto">
+      <div className="tool-page-heading">
         <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">PDF Editor - All-in-One PDF Tools</h1>
         <p className="text-slate-500 max-w-2xl mx-auto">
           Work with PDFs directly in your browser: <strong>merge</strong>, <strong>split</strong>, <strong>organize pages</strong>, <strong>lock/unlock</strong>, <strong>compress</strong>, <strong>extract images</strong>, and convert <strong>images to PDF</strong>. Fast, private, and no installation.
@@ -1432,7 +1432,7 @@ export default function PdfEditor() {
             className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'images_to_pdf' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('images_to_pdf')}`}
           >
             <div className="flex items-center">
-              <span className="p-2 bg-blue-50 text-blue-500 rounded-lg mr-3">
+              <span className="p-2 bg-brand-50 text-brand-500 rounded-lg mr-3">
                 <ImageIcon className="w-6 h-6" />
               </span>
               <span className="text-xl font-bold text-slate-800">Images to PDF</span>
@@ -1446,7 +1446,7 @@ export default function PdfEditor() {
               type="file"
               accept="image/*"
               onChange={handleImageUpload}
-              className="hidden"
+              className="sr-only upload-input"
               id="image-upload"
               multiple
             />
@@ -1454,12 +1454,12 @@ export default function PdfEditor() {
             {imageItems.length === 0 ? (
               <label
                 htmlFor="image-upload"
-                className="group block w-full p-8 border-2 border-dashed border-slate-200 rounded-xl text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50/30 transition-all duration-300"
+                className="group block w-full p-8 border-2 border-dashed border-slate-200 rounded-xl text-center cursor-pointer hover:border-brand-400 hover:bg-brand-50/30 transition-all duration-300"
               >
-                <div className="p-4 bg-slate-50 text-slate-400 rounded-full w-16 h-16 mx-auto mb-4 group-hover:bg-blue-100 group-hover:text-blue-500 transition-colors">
+                <div className="p-4 bg-slate-50 text-slate-400 rounded-full w-16 h-16 mx-auto mb-4 group-hover:bg-brand-100 group-hover:text-brand-500 transition-colors">
                   <ImageIcon className="w-8 h-8" />
                 </div>
-                <span className="block text-lg font-medium text-slate-700 mb-1 group-hover:text-blue-600">Upload images</span>
+                <span className="block text-lg font-medium text-slate-700 mb-1 group-hover:text-brand-600">Upload images</span>
                 <span className="text-sm text-slate-400">Preview first, then create PDF</span>
               </label>
             ) : (
@@ -1470,7 +1470,7 @@ export default function PdfEditor() {
                   </div>
                   <label
                     htmlFor="image-upload"
-                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 text-slate-700 text-sm font-medium cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-600 text-slate-700 text-sm font-medium cursor-pointer transition-colors"
                   >
                     Add more
                   </label>
@@ -1505,7 +1505,7 @@ export default function PdfEditor() {
                     type="button"
                     onClick={createPdfFromImages}
                     disabled={loading || imageItems.length === 0}
-                    className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-blue-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                    className="flex-1 py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
                   >
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileDown className="w-5 h-5" />}
                     {loading ? 'Processing…' : 'Create PDF'}
@@ -1550,7 +1550,7 @@ export default function PdfEditor() {
                 className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'merge' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('merge')}`}
               >
                 <div className="flex items-center">
-                  <Merge className="w-5 h-5 mr-2 text-indigo-500" />
+                  <Merge className="w-5 h-5 mr-2 text-brand-500" />
                   <span className="text-lg font-bold text-slate-800">Merge PDFs</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openTool === 'merge' ? 'rotate-180' : ''}`} />
@@ -1568,7 +1568,7 @@ export default function PdfEditor() {
               />
               <label
                 htmlFor="merge-pdf-upload"
-                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 hover:text-indigo-600 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
+                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-600 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
               >
                 Upload PDFs
               </label>
@@ -1603,7 +1603,7 @@ export default function PdfEditor() {
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 className={`flex items-center bg-white p-3 rounded-lg border border-slate-200 shadow-sm transition-shadow ${
-                                  snapshot.isDragging ? 'shadow-lg ring-2 ring-indigo-500 ring-opacity-50' : 'hover:shadow-md'
+                                  snapshot.isDragging ? ' ring-2 ring-brand-500 ring-opacity-50' : 'hover:shadow-md'
                                 }`}
                               >
                                 <div {...provided.dragHandleProps} className="mr-3 cursor-grab active:cursor-grabbing p-1 hover:bg-slate-100 rounded">
@@ -1631,7 +1631,7 @@ export default function PdfEditor() {
               <button
                 onClick={handleMergePDFs}
                 disabled={mergePdfFiles.length < 2 || loading}
-                className="mt-4 w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
                 type="button"
               >
                 <Merge className="w-5 h-5" />
@@ -1778,7 +1778,7 @@ export default function PdfEditor() {
                 disabled={loading || !extractPdfFile || isPreparingExtract || extractSelectedCount === 0}
                 type="button"
               >
-                <div className="p-1 bg-emerald-100 text-emerald-600 rounded-md group-hover:scale-110 transition-transform">
+                <div className="p-1 bg-emerald-100 text-emerald-600 rounded-md  transition-transform">
                   <ImageIcon className="w-4 h-4" />
                 </div>
                 Extract
@@ -1808,7 +1808,7 @@ export default function PdfEditor() {
                 className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'compress' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('compress')}`}
               >
                 <div className="flex items-center">
-                  <FileDown className="w-5 h-5 mr-2 text-blue-500" />
+                  <FileDown className="w-5 h-5 mr-2 text-brand-500" />
                   <span className="text-lg font-bold text-slate-800">Compress PDF</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openTool === 'compress' ? 'rotate-180' : ''}`} />
@@ -1826,7 +1826,7 @@ export default function PdfEditor() {
               />
               <label
                 htmlFor="compress-pdf-upload"
-                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
+                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
               >
                 Upload PDF
               </label>
@@ -1921,7 +1921,7 @@ export default function PdfEditor() {
                 type="button"
                 onClick={handleCompressPdf}
                 disabled={loading || !compressPdfFile}
-                className="mt-4 w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-blue-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileDown className="w-5 h-5" />}
                 {loading ? 'Processing…' : 'Compress PDF'}
@@ -2004,7 +2004,7 @@ export default function PdfEditor() {
                 type="button"
                 onClick={handleUnlockPdf}
                 disabled={loading || !unlockPdfFile}
-                className="mt-4 w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-amber-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Unlock className="w-5 h-5" />}
                 {loading ? 'Processing…' : 'Unlock PDF'}
@@ -2034,7 +2034,7 @@ export default function PdfEditor() {
                 className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'lock' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('lock')}`}
               >
                 <div className="flex items-center">
-                  <Lock className="w-5 h-5 mr-2 text-fuchsia-500" />
+                  <Lock className="w-5 h-5 mr-2 text-brand-500" />
                   <span className="text-lg font-bold text-slate-800">Lock PDF</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openTool === 'lock' ? 'rotate-180' : ''}`} />
@@ -2052,7 +2052,7 @@ export default function PdfEditor() {
               />
               <label
                 htmlFor="lock-pdf-upload"
-                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-fuchsia-400 hover:text-fuchsia-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
+                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
               >
                 Upload PDF
               </label>
@@ -2087,7 +2087,7 @@ export default function PdfEditor() {
                 type="button"
                 onClick={handleLockPdf}
                 disabled={loading || !lockPdfFile || !lockPassword.trim()}
-                className="mt-4 w-full py-3 px-4 bg-fuchsia-600 hover:bg-fuchsia-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-fuchsia-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 <Lock className="w-5 h-5" />
                 Lock PDF
@@ -2117,7 +2117,7 @@ export default function PdfEditor() {
                 className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'organize' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('organize')}`}
               >
                 <div className="flex items-center">
-                  <Layers className="w-5 h-5 mr-2 text-violet-500" />
+                  <Layers className="w-5 h-5 mr-2 text-brand-500" />
                   <span className="text-lg font-bold text-slate-800">Organize PDF</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openTool === 'organize' ? 'rotate-180' : ''}`} />
@@ -2135,7 +2135,7 @@ export default function PdfEditor() {
               />
               <label
                 htmlFor="organize-pdf-upload"
-                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-violet-400 hover:text-violet-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
+                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
               >
                 Upload PDF
               </label>
@@ -2168,7 +2168,7 @@ export default function PdfEditor() {
                         type="button"
                         onClick={() => setAllOrganizeRemoved(false)}
                         disabled={loading}
-                        className="px-2 py-1 rounded-md border border-slate-200 hover:border-violet-400 hover:text-violet-700 bg-white"
+                        className="px-2 py-1 rounded-md border border-slate-200 hover:border-brand-400 hover:text-brand-700 bg-white"
                       >
                         Keep all
                       </button>
@@ -2176,7 +2176,7 @@ export default function PdfEditor() {
                         type="button"
                         onClick={() => setAllOrganizeRemoved(true)}
                         disabled={loading}
-                        className="px-2 py-1 rounded-md border border-slate-200 hover:border-violet-400 hover:text-violet-700 bg-white"
+                        className="px-2 py-1 rounded-md border border-slate-200 hover:border-brand-400 hover:text-brand-700 bg-white"
                       >
                         Remove all
                       </button>
@@ -2195,7 +2195,7 @@ export default function PdfEditor() {
                                     ref={provided.innerRef}
                                     {...provided.draggableProps}
                                     className={`flex items-center gap-3 rounded-lg border bg-white p-2 transition-shadow ${
-                                      snapshot.isDragging ? 'shadow-lg ring-2 ring-violet-400 ring-opacity-40' : 'shadow-sm'
+                                      snapshot.isDragging ? ' ring-2 ring-brand-400 ring-opacity-40' : 'shadow-sm'
                                     } ${p.removed ? 'opacity-50' : ''}`}
                                   >
                                     <div
@@ -2262,7 +2262,7 @@ export default function PdfEditor() {
                 type="button"
                 onClick={handleOrganizeExport}
                 disabled={loading || !organizePdfFile || isPreparingOrganize || organizePages.length === 0 || organizeKeptCount === 0}
-                className="mt-4 w-full py-3 px-4 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-violet-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Layers className="w-5 h-5" />}
                 {loading ? 'Processing…' : 'Export PDF'}
@@ -2292,7 +2292,7 @@ export default function PdfEditor() {
                 className={`w-full p-6 flex items-center justify-between text-left ${openTool === 'split' ? 'sticky top-0 bg-white/95 backdrop-blur border-b border-slate-100 z-10' : ''} ${toolInnerContainerClass('split')}`}
               >
                 <div className="flex items-center">
-                  <Scissors className="w-5 h-5 mr-2 text-teal-500" />
+                  <Scissors className="w-5 h-5 mr-2 text-brand-500" />
                   <span className="text-lg font-bold text-slate-800">Split PDF</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openTool === 'split' ? 'rotate-180' : ''}`} />
@@ -2310,7 +2310,7 @@ export default function PdfEditor() {
               />
               <label
                 htmlFor="split-pdf-upload"
-                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-400 hover:text-teal-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
+                className="block w-full px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-400 hover:text-brand-700 text-slate-700 text-sm font-medium cursor-pointer transition-colors text-center"
               >
                 Upload PDF
               </label>
@@ -2375,7 +2375,7 @@ export default function PdfEditor() {
                 type="button"
                 onClick={handleSplitPdf}
                 disabled={loading || !splitPdfFile}
-                className="mt-4 w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium shadow-lg shadow-teal-200 transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="mt-4 w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl font-medium   transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98]"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Scissors className="w-5 h-5" />}
                 {loading ? 'Processing…' : 'Split PDF'}
@@ -2387,14 +2387,14 @@ export default function PdfEditor() {
           </div>
 
           {previewPdfFile && (
-            <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300">
+            <div className="bg-white rounded-lg  border border-slate-100 overflow-hidden  transition-all duration-300">
               <div className="p-6">
               <h3 className="text-lg font-bold text-slate-800 mb-4">Preview</h3>
               <div className="relative border border-slate-200 rounded-xl overflow-auto bg-slate-100/50 flex justify-center min-h-[500px] p-8 custom-scrollbar">
                 <Suspense
                   fallback={
                     <div className="flex flex-col items-center justify-center p-8 text-slate-500">
-                      <Loader2 className="w-10 h-10 animate-spin text-indigo-500 mb-3" />
+                      <Loader2 className="w-10 h-10 animate-spin text-brand-500 mb-3" />
                       <span className="font-medium">Loading PDF viewer...</span>
                     </div>
                   }
@@ -2402,7 +2402,7 @@ export default function PdfEditor() {
                   <Document
                     file={previewPdfFile}
                     onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-                    className="pdf-document shadow-2xl"
+                    className="pdf-document "
                   >
                     <div className="relative inline-block">
                       <Page

@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Local test artifacts and backups
+.ui-backup/
+tmp/
+.netlify/
+resume-maker-preview.png
+ui-refresh-preview.png

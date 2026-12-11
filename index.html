@@ -2,10 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SubTools</title>
-    <meta name="description" content="Professional web-based tools for document editing, image processing, and more. No installation required.">
+    <meta name="theme-color" content="#f7f7f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111512" media="(prefers-color-scheme: dark)" />
+    <meta name="robots" content="index, follow" />
+    <title>SubTools — Free Image, PDF & Resume Tools</title>
+    <meta name="description" content="Resize and compress images, edit PDFs, remove backgrounds, and build a resume in your browser. No account or installation required." />
+    <script>
+      (() => {
+        const saved = localStorage.getItem('subtools-theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
